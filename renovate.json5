@@ -36,6 +36,7 @@
     'bundler',
     'github-actions',
     'npm',
+    'nvm',
     'ruby-version',
     'dockerfile',
     'custom.regex',
@@ -63,10 +64,10 @@
   ],
 
   packageRules: [
-    // 쿨다운: 메이저는 14일, Ruby 런타임 패치는 1일, 나머지는 최상위 7일
+    // 쿨다운: 메이저는 14일, Ruby·Node 런타임 패치는 1일, 나머지는 최상위 7일
     { matchUpdateTypes: ['major'], minimumReleaseAge: '14 days' },
     {
-      matchManagers: ['ruby-version', 'custom.regex'],
+      matchManagers: ['nvm', 'ruby-version', 'custom.regex'],
       matchUpdateTypes: ['patch'],
       minimumReleaseAge: '1 day',
     },
@@ -86,6 +87,13 @@
       groupName: 'Ruby',
       commitMessageTopic: 'Ruby',
       allowedVersions: '<4',
+    },
+    // Node는 24.x에 머문다. 메이저는 직접 올린다.
+    {
+      matchDepNames: ['node'],
+      groupName: 'Node.js',
+      commitMessageTopic: 'Node.js',
+      allowedVersions: '<25',
     },
     // 위 custom.regex가 관리하는 줄을 dockerfile 매니저가 중복으로 고치지 않게 한다.
     { matchDepNames: ['docker.io/library/ruby'], enabled: false },
