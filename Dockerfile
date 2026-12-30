@@ -70,7 +70,13 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY.
 # Builds public/assets, public/vite and the SSR bundle in ssr/. The SSR bundle includes its
 # dependencies (see vite.config.ts), so node_modules is not needed in the final image.
+#
+# Kamal bridges only the files inside asset_path (public/assets, see config/deploy.yml). The Vite build
+# therefore moves into it, and public/vite becomes a symlink so that /vite/... URLs keep working.
+# Without this, pages opened before a deploy can get 404s for their old JS and CSS.
 RUN SECRET_KEY_BASE_DUMMY=1 VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL=true ./bin/rails assets:precompile && \
+    mv public/vite public/assets/vite && \
+    ln -s assets/vite public/vite && \
     rm -rf node_modules
 
 
