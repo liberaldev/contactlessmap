@@ -8,3 +8,7 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+
+# 모듈 파일 무시
+modules.xml
+*.iml
