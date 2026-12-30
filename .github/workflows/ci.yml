@@ -50,6 +50,45 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+  frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y default-libmysqlclient-dev libvips
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm and install JavaScript dependencies
+        uses: pnpm/setup@v3
+        with:
+          # Node.js는 setup-node가 설치하므로 .nvmrc 자동 감지를 끈다.
+          node-version-file: false
+          cache: true
+          require-lockfile: true
+
+      - name: Check types
+        run: pnpm check
+
+      - name: Precompile assets
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE_DUMMY: 1
+          # assets:precompile은 기본적으로 클라이언트만 빌드한다. SSR 번들도 함께 검증한다.
+          VITE_RUBY_SSR_BUILD_ENABLED: true
+        run: bin/rails assets:precompile
+
   test:
     runs-on: ubuntu-latest
 
@@ -79,6 +118,19 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm and install JavaScript dependencies
+        uses: pnpm/setup@v3
+        with:
+          # Node.js는 setup-node가 설치하므로 .nvmrc 자동 감지를 끈다.
+          node-version-file: false
+          cache: true
+          require-lockfile: true
 
       - name: Run tests
         env:
@@ -117,6 +169,19 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm and install JavaScript dependencies
+        uses: pnpm/setup@v3
+        with:
+          # Node.js는 setup-node가 설치하므로 .nvmrc 자동 감지를 끈다.
+          node-version-file: false
+          cache: true
+          require-lockfile: true
 
       - name: Run System Tests
         env:
