@@ -50,20 +50,12 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
-  frontend:
+  type-check-frontend:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y default-libmysqlclient-dev libvips
-
       - name: Checkout code
         uses: actions/checkout@v7
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -80,13 +72,6 @@ jobs:
 
       - name: Check types
         run: pnpm check
-
-      # config/vite.json의 ssrBuildEnabled에 따라 SSR 번들도 함께 빌드한다.
-      - name: Precompile assets
-        env:
-          RAILS_ENV: production
-          SECRET_KEY_BASE_DUMMY: 1
-        run: bin/rails assets:precompile
 
   test:
     runs-on: ubuntu-latest
@@ -130,6 +115,11 @@ jobs:
           node-version-file: false
           cache: true
           require-lockfile: true
+
+      - name: Precompile assets
+        env:
+          RAILS_ENV: test
+        run: bin/rails assets:precompile
 
       - name: Run tests
         env:
@@ -181,6 +171,11 @@ jobs:
           node-version-file: false
           cache: true
           require-lockfile: true
+
+      - name: Precompile assets
+        env:
+          RAILS_ENV: test
+        run: bin/rails assets:precompile
 
       - name: Run System Tests
         env:
