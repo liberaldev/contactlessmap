@@ -1,4 +1,4 @@
-# 나온 지 7일이 안 된 버전은 고르지 않는다. .github/renovate.json5의 minimumReleaseAge와 값을 맞춘다.
+# 나온 지 7일이 안 된 버전은 고르지 않는다. renovate.json5의 minimumReleaseAge와 값을 맞춘다.
 source "https://rubygems.org", cooldown: 7
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
