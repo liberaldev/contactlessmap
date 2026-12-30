@@ -75,8 +75,8 @@ volumes:
 # hitting 404 on in-flight requests. Combines all files from new and old
 # version inside the asset_path.
 #
-# Kamal bridges a single path, so the production Vite build goes under it too, in public/assets/vite
-# (publicOutputDir in config/vite.json). Don't run assets:clean on it: Propshaft doesn't know the Vite
+# Kamal bridges a single path, so the Dockerfile moves the Vite build under it, to public/assets/vite,
+# and leaves a symlink at public/vite. Don't run assets:clean on it: Propshaft doesn't know the Vite
 # manifest and can remove chunks that are still in use.
 asset_path: /rails/public/assets
 
