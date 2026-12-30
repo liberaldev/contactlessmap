@@ -1,7 +1,9 @@
 {
   "all": {
     "sourceCodeDir": "app/frontend",
-    "watchAdditionalPaths": []
+    "watchAdditionalPaths": [],
+    "ssrEntrypoint": "~/entrypoints/inertia.{js,ts,jsx,tsx}",
+    "ssrOutputDir": "ssr"
   },
   "development": {
     "autoBuild": true,

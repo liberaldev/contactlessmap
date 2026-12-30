@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     RubyPlugin(),
-    inertia(),
+    inertia({ ssr: "entrypoints/inertia.tsx" }),
     react(),
   ],
 })

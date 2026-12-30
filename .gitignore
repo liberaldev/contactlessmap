@@ -36,6 +36,7 @@
 
 # Vite Ruby
 /public/vite*
+/ssr
 node_modules
 # Vite uses dotenv and suggests to ignore local-only env files. See
 # https://vite.dev/guide/env-and-mode.html#env-files
