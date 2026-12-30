@@ -58,7 +58,7 @@ COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 # assets:precompile would run pnpm install too, but it ignores a failed install.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js install -g "$(node -p 'require("./package.json").packageManager.split("+")[0]')" && \
-    pnpm install --frozen-lockfile
+    pnpm ci
 
 # Copy application code
 COPY . .
