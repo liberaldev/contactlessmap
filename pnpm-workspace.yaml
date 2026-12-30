@@ -1,0 +1,2 @@
+# 나온 지 7일(분 단위)이 안 된 버전은 고르지 않는다. .github/renovate.json5의 minimumReleaseAge와 값을 맞춘다.
+minimumReleaseAge: 10080
