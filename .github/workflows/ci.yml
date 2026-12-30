@@ -116,6 +116,11 @@ jobs:
           cache: true
           require-lockfile: true
 
+      - name: Precompile assets
+        env:
+          RAILS_ENV: test
+        run: bin/rails assets:precompile
+
       - name: Run tests
         env:
           RAILS_ENV: test
@@ -166,6 +171,11 @@ jobs:
           node-version-file: false
           cache: true
           require-lockfile: true
+
+      - name: Precompile assets
+        env:
+          RAILS_ENV: test
+        run: bin/rails assets:precompile
 
       - name: Run System Tests
         env:
