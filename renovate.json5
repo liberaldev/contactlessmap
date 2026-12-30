@@ -61,6 +61,14 @@
       depNameTemplate: 'ruby',
       datasourceTemplate: 'ruby-version',
     },
+    {
+      customType: 'regex',
+      description: 'Update NODE_VERSION ARG in Dockerfile alongside .nvmrc',
+      managerFilePatterns: ['/(^|/)Dockerfile$/'],
+      matchStrings: ['ARG NODE_VERSION=(?<currentValue>.+?)\\s'],
+      depNameTemplate: 'node',
+      datasourceTemplate: 'node-version',
+    },
   ],
 
   packageRules: [
@@ -88,6 +96,7 @@
       commitMessageTopic: 'Ruby',
       allowedVersions: '<4',
     },
+    // .nvmrc와 Dockerfile의 NODE_VERSION은 항상 한 PR에서 올린다.
     // Node는 24.x에 머문다. 메이저는 직접 올린다.
     {
       matchDepNames: ['node'],
@@ -96,6 +105,6 @@
       allowedVersions: '<25',
     },
     // 위 custom.regex가 관리하는 줄을 dockerfile 매니저가 중복으로 고치지 않게 한다.
-    { matchDepNames: ['docker.io/library/ruby'], enabled: false },
+    { matchDepNames: ['docker.io/library/ruby', 'docker.io/library/node'], enabled: false },
   ],
 }

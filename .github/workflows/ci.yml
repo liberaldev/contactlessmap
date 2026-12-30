@@ -81,12 +81,11 @@ jobs:
       - name: Check types
         run: pnpm check
 
+      # config/vite.json의 ssrBuildEnabled에 따라 SSR 번들도 함께 빌드한다.
       - name: Precompile assets
         env:
           RAILS_ENV: production
           SECRET_KEY_BASE_DUMMY: 1
-          # assets:precompile은 기본적으로 클라이언트만 빌드한다. SSR 번들도 함께 검증한다.
-          VITE_RUBY_SSR_BUILD_ENABLED: true
         run: bin/rails assets:precompile
 
   test:

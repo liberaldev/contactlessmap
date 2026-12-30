@@ -2,6 +2,7 @@
   "all": {
     "sourceCodeDir": "app/frontend",
     "watchAdditionalPaths": [],
+    "ssrBuildEnabled": true,
     "ssrEntrypoint": "~/entrypoints/inertia.{js,ts,jsx,tsx}",
     "ssrOutputDir": "ssr"
   },

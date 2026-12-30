@@ -35,6 +35,8 @@
 /app/assets/builds/*
 !/app/assets/builds/.keep
 /public/assets
+/public/vite*
+/ssr
 
 # Ignore CI service files.
 /.github

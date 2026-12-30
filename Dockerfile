@@ -9,6 +9,12 @@
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=3.4.13
+# Make sure NODE_VERSION matches the Node.js version in .nvmrc
+ARG NODE_VERSION=24.24.0
+
+# Source of the Node.js binaries copied into the stages below
+FROM docker.io/library/node:$NODE_VERSION-slim AS node
+
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -44,6 +50,16 @@ RUN bundle install && \
     # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
     bundle exec bootsnap precompile -j 1 --gemfile
 
+# Copy Node.js and npm, needed here only to build the frontend
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+
+# Install pnpm (the version in package.json's packageManager) and the JavaScript dependencies.
+# assets:precompile would run pnpm install too, but it ignores a failed install.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js install -g "$(node -p 'require("./package.json").packageManager.split("+")[0]')" && \
+    pnpm install --frozen-lockfile
+
 # Copy application code
 COPY . .
 
@@ -51,14 +67,20 @@ COPY . .
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
-
-
+# Precompiling assets for production without requiring secret RAILS_MASTER_KEY.
+# Builds public/assets, public/vite and the SSR bundle in ssr/. The SSR bundle includes its
+# dependencies (see vite.config.ts), so node_modules is not needed in the final image.
+RUN SECRET_KEY_BASE_DUMMY=1 VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL=true ./bin/rails assets:precompile && \
+    rm -rf node_modules
 
 
 # Final stage for app image
 FROM base
+
+# Node.js runs the Inertia SSR server, which Puma starts through the inertia_ssr plugin (config/puma.rb).
+# NODE_ENV makes the SSR bundle use the production build of React.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+ENV NODE_ENV="production"
 
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \
