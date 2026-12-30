@@ -65,17 +65,18 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
-      - name: Install JavaScript dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up pnpm and install JavaScript dependencies
+        uses: pnpm/setup@v3
+        with:
+          # Node.js는 setup-node가 설치하므로 .nvmrc 자동 감지를 끈다.
+          node-version-file: false
+          cache: true
+          require-lockfile: true
 
       - name: Check types
         run: pnpm check
@@ -118,17 +119,18 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
-      - name: Install JavaScript dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up pnpm and install JavaScript dependencies
+        uses: pnpm/setup@v3
+        with:
+          # Node.js는 setup-node가 설치하므로 .nvmrc 자동 감지를 끈다.
+          node-version-file: false
+          cache: true
+          require-lockfile: true
 
       - name: Run tests
         env:
@@ -168,17 +170,18 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
-      - name: Install JavaScript dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up pnpm and install JavaScript dependencies
+        uses: pnpm/setup@v3
+        with:
+          # Node.js는 setup-node가 설치하므로 .nvmrc 자동 감지를 끈다.
+          node-version-file: false
+          cache: true
+          require-lockfile: true
 
       - name: Run System Tests
         env:
