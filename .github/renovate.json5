@@ -1,0 +1,93 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':labels(dependencies)',
+    ':timezone(Asia/Seoul)',
+    ':semanticCommitsDisabled',
+  ],
+
+  // 평일 22~24시와 0~12시(KST)에 실행한다. 취약점 PR은 이 일정과 무관하게 바로 열린다.
+  // 동시 PR 10개는 기존 Dependabot 설정을 이었다.
+  schedule: ['* 22-23,0-11 * * 1-5'],
+  prConcurrentLimit: 10,
+  assignees: ['liberaldev'],
+
+  // 공급망 공격 대비 쿨다운. Gemfile의 `cooldown: 7`, pnpm-workspace.yaml의
+  // `minimumReleaseAge: 10080`(분)과 같은 값이어야 한다. gem·npm에 이보다 짧은 값을 주면
+  // bundler·pnpm이 그 버전을 거부해 빈 PR이나 아티팩트 오류가 된다.
+  minimumReleaseAge: '7 days',
+
+  // 취약점 수정은 쿨다운 없이 바로 PR을 연다(최상위 값이 상속되므로 null을 명시).
+  // 나온 지 7일이 안 된 수정판은 bundler·pnpm이 거부할 수 있다. 그때는 직접 올린다:
+  //   gem: bundle update <gem> --conservative --cooldown 0
+  //   npm: pnpm-workspace.yaml의 minimumReleaseAgeExclude에 '<패키지>@<버전>' 추가
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    enabled: true,
+    minimumReleaseAge: null,
+    labels: ['dependencies', 'security'],
+  },
+
+  // Gemfile에는 버전 제약이 없는 gem이 많다. 이 전략이 아니면 Renovate가 그 gem들을 갱신하지 않는다.
+  rangeStrategy: 'update-lockfile',
+
+  enabledManagers: [
+    'bundler',
+    'github-actions',
+    'npm',
+    'ruby-version',
+    'dockerfile',
+    'custom.regex',
+  ],
+
+  // 전이 의존성까지 갱신한다. bundler와 npm은 PR을 나눈다.
+  lockFileMaintenance: {
+    enabled: true,
+    additionalBranchPrefix: '{{manager}}-',
+    schedule: ['* 11-14 * * 1'],
+    // 락파일 정비에는 릴리스 시각이 없어, 기본값이면 쿨다운 체크가 영영 pending으로 남는다.
+    // 이 PR의 쿨다운은 Gemfile과 pnpm-workspace.yaml이 맡는다.
+    minimumReleaseAgeBehaviour: 'timestamp-optional',
+  },
+
+  customManagers: [
+    {
+      customType: 'regex',
+      description: 'Update RUBY_VERSION ARG in Dockerfile alongside .ruby-version',
+      managerFilePatterns: ['/(^|/)Dockerfile$/'],
+      matchStrings: ['ARG RUBY_VERSION=(?<currentValue>.+?)\\s'],
+      depNameTemplate: 'ruby',
+      datasourceTemplate: 'ruby-version',
+    },
+  ],
+
+  packageRules: [
+    // 쿨다운: 메이저는 14일, Ruby 런타임 패치는 1일, 나머지는 최상위 7일
+    { matchUpdateTypes: ['major'], minimumReleaseAge: '14 days' },
+    {
+      matchManagers: ['ruby-version', 'custom.regex'],
+      matchUpdateTypes: ['patch'],
+      minimumReleaseAge: '1 day',
+    },
+    { matchUpdateTypes: ['pin', 'digest'], minimumReleaseAge: null },
+    // 새 Ruby 패치를 CI에서 바로 쓸 수 있도록 지연 없이 받는다.
+    { matchDepNames: ['ruby/setup-ruby'], minimumReleaseAge: null },
+
+    // 생태계 라벨(dependencies에 추가)
+    { matchManagers: ['bundler'], addLabels: ['ruby'] },
+    { matchManagers: ['npm'], addLabels: ['javascript'] },
+    { matchManagers: ['github-actions'], addLabels: ['github_actions'] },
+
+    // .ruby-version과 Dockerfile의 RUBY_VERSION은 항상 한 PR에서 올린다.
+    // Ruby 4는 Rails와 주요 gem의 지원을 확인한 뒤 직접 올린다.
+    {
+      matchDepNames: ['ruby'],
+      groupName: 'Ruby',
+      commitMessageTopic: 'Ruby',
+      allowedVersions: '<4',
+    },
+    // 위 custom.regex가 관리하는 줄을 dockerfile 매니저가 중복으로 고치지 않게 한다.
+    { matchDepNames: ['docker.io/library/ruby'], enabled: false },
+  ],
+}
